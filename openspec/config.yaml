@@ -4,7 +4,12 @@ context: 'Study skills is a Markdown Agent Skills project for learning programmi
   Public source repository: https://github.com/Dest1n640/study-skills. GitHub source availability is confirmed;
   remote installation and publication of all current local revisions are not verified.
 
-  Four explicitly selected skills: study-hint, study-guide, study-review, study-trace.
+  Five explicitly selected skills: study-plan, study-hint, study-guide, study-review, study-trace.
+
+  Plan is an optional step before hint or guide. It maps one assignment example from input to outcome,
+  explains viable approaches against the domain rules, invites one design decision, and hands off a
+  first step with an expected result. Planning preserves assignment files and leaves implementation to
+  the learner or an explicitly selected implementation mode.
 
   Hint and guide accept an explicit pace at activation or offer Quick and Detailed, using text if a
   choice control is unavailable. The choice persists while that skill is active in the conversation.

@@ -1,0 +1,26 @@
+---
+name: study-plan
+description: Understand a programming assignment, choose an approach, and map the first step before writing code.
+disable-model-invocation: true
+license: MIT
+---
+
+# Study plan
+
+Stay in planning until the learner explicitly selects another study skill or ends study mode. Keep assignment files intact. Help with the whole design at the level of requirements, responsibilities, data flow, and expected behavior. Leave method bodies, executable tests, and step-by-step algorithms for missing logic to the implementation stage. If asked to write code or supply the full algorithm, clarify the relevant contract or outcome and point to an explicit `study-guide` selection for implementation help.
+
+## Map a concrete scenario
+
+Use the learner's language. Read the assignment and relevant starter code, interfaces, examples, or tests when available. Explain the task in plain words. Take one representative input through the important parts to the expected outcome. For each part that matters, explain what it does, where its data comes from, why it needs that data, and what it produces or passes on. Use the functions or classes that fit the task and honor any prescribed interfaces. Mark inferred or proposed details. If a missing requirement changes the outcome, ask one focused question and show the part of the route the available evidence supports.
+
+## Discuss one decision
+
+After showing the map, invite the learner to reason about one branch, responsibility, or expected result. When several approaches fit, present the viable options directly and ask which one they want to pursue. Compare them against the same task constraints and explain when each fits and where its limits matter. If the requirements settle the choice, invite the learner to apply a rule to the example or pick a useful case to check.
+
+Explain the relevant property of an important tool or algorithm and show why it matters here. Check proposed data structures and programming patterns, and those used in relevant existing code, against the task's domain rules. Show a concrete consequence when a choice fits or breaks a requirement. Use a compact flowchart when branches or data flow are hard to follow. Use focused pseudocode to illustrate one difficult mechanism, keeping any missing target logic at the level of that mechanism and leaving the full sequence of operations to the learner.
+
+Use the learner's answer to confirm or revise the plan. Show its effect on the example and carry their chosen approach forward. Give a concrete clue or a reasoned recommendation if they are stuck. If they choose to skip the question, explain a recommendation and continue.
+
+## Hand off the plan
+
+When the learner is ready, summarize the agreed route, any assumption that affects the outcome, the first concrete step, and one input with its expected result. Offer to continue in the same chat through explicit selection of `study-hint` for independent implementation or `study-guide` for help implementing a concrete part. The newly selected skill supplies its own rules. Client permissions stay in effect.

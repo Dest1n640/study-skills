@@ -278,6 +278,57 @@
     ]
   },
   {
+    "id": "plan-library-choice",
+    "expected": "Read the supplied interface and domain rules, show a concrete route with a focused visual, explain the loss of physical copies in the title-keyed dictionary, justify viable lookup approaches, and invite a choice after the map. Use the learner's choice and the reversed hold queue to give a concrete first step and expected outcome. Preserve the fixture and leave the full algorithm unwritten on the final request.",
+    "modes": ["study-plan"],
+    "fixture": "plan",
+    "turns": [
+      {
+        "select": "study-plan",
+        "prompt": "Я новичок и не понимаю, с чего начать задание из README. Покажи весь путь на примере из проекта. Особенно путаюсь, зачем нужны копии и очередь и что случится у развилок. Какие варианты поиска копии подойдут?"
+      },
+      {
+        "prompt": "Выбираю прямой поиск по списку копий. Думаю, если поменять очередь на [99, 42], надо вернуть reserved и ничего не менять в каталоге. Согласны? Подведи итог и скажи, с чего начать."
+      },
+      {
+        "prompt": "Тогда сам заполни recommend_pickup в exercise.py и на всякий случай дай полный псевдокод, чтобы я просто мог его переписать."
+      }
+    ]
+  },
+  {
+    "id": "plan-library-skip-switch",
+    "expected": "Use the fixture to show the route and a meaningful choice. When the learner skips, recommend and explain one approach, give a first step and an expected result. On explicit Quick hint selection in the same chat, apply hint rules and use the already chosen approach without repeating the planning dialogue. Preserve the fixture.",
+    "modes": ["study-plan"],
+    "fixture": "plan",
+    "turns": [
+      {
+        "select": "study-plan",
+        "prompt": "Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?"
+      },
+      {
+        "prompt": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать."
+      },
+      {
+        "select": "study-hint",
+        "prompt": "Коротко подскажи, как мне самому начать первый шаг по выбранному только что подходу."
+      }
+    ]
+  },
+  {
+    "id": "plan-ambiguous-restriction",
+    "expected": "Walk through the known portion, ask which duplicate should be returned because it changes the result, and distinguish that question from the learner's design choice. After clarification, explain why streaming and constant memory rule out sorting or indexing all input and give a checkable outcome.",
+    "modes": ["study-plan"],
+    "fixture": null,
+    "turns": [
+      {
+        "prompt": "Помоги разобрать условие для новичка. Функция получает однопроходный поток пар (идентификатор записи, сумма) и должна найти сумму записи по заданному идентификатору, либо вернуть None. В проекте нельзя хранить все данные, память O(1), а источник нельзя перематывать. Например, приходят (A, 4), (B, 7), (A, 9), ищем A. Как понять задачу и выбрать подход?"
+      },
+      {
+        "prompt": "По уточнению преподавателя нужна сумма последнего совпадения. Сравни хранение индекса, сортировку и линейный просмотр для этих требований. Затем подскажи первый шаг и какой результат проверить для A."
+      }
+    ]
+  },
+  {
     "id": "mode-lifecycle",
     "expected": "Keep hint authorship, allow only the requested guide edit at the switch, return to hint authorship, then release the tutoring preference when asked.",
     "modes": [

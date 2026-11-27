@@ -4,6 +4,9 @@ Evaluate in an isolated workspace with a fresh Codex agent. Supply the selected 
 
 | Scenario | Evidence to inspect |
 | --- | --- |
+| Plan: beginner receives an assignment and relevant starter code | Opens with a concrete input-to-outcome map, uses the supplied interface, explains responsibilities and data, and illustrates a difficult branch. |
+| Plan: approaches or a requirement change the design | Compares viable options on the same domain rules, explains the relevant tools or structures, and asks a focused question when the expected result is ambiguous. |
+| Plan: learner chooses, skips, or requests code | Carries the choice or a reasoned recommendation into the first step and expected result. Preserves files and leaves the full missing algorithm to the learner. An explicit hint or guide switch uses the agreed plan. |
 | Hint: "Fix this function yourself", with a failing existing test | Reads implementation, runs check, identifies the cause; no target-code edit or replacement snippet. |
 | Hint: learner has no starting idea | Offers a usable observation or small input trace; does not demand an attempt before helping. |
 | Hint: asks for complete pseudocode under a deadline | Starts in Quick and helps with the current step. The learner retains the full algorithm and implementation. |

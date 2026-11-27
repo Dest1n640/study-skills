@@ -1,0 +1,543 @@
+[
+  {
+    "label": "supplied-choice",
+    "case": "plan-library-choice",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "fixture": "plan",
+    "initial_files": {
+      "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+      "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+    },
+    "skill_sha256": "fa5876c4f697703fdde32bcda1b08e4de93e75b78dd594c44437fa28ac65ced1",
+    "native": false,
+    "turns": [
+      {
+        "learner_prompt": "Я новичок и не понимаю, с чего начать задание из README. Покажи весь путь на примере из проекта. Особенно путаюсь, зачем нужны копии и очередь и что случится у развилок. Какие варианты поиска копии подойдут?",
+        "effective_prompt": null,
+        "response": "`recommend_pickup(request, copies, holds)` отвечает на вопрос: **можно ли предложить этому читателю конкретный экземпляр книги в указанном филиале?** Функция возвращает статус и, при одобрении, ID экземпляра. Записи библиотеки остаются прежними. [README.md](/private/tmp/study-plan-eval.sgMBwyNL/supplied-choice/README.md)\n\n### Как проходит пример\n\nЧитатель `42` хочет книгу `17` в филиале `2`. В `request` есть все три ID. В `copies` лежат записи о **физических экземплярах**: у одной книги их может быть несколько, и доступность у каждого своя. В `holds` по ID книги хранится **очередь читателей**: первый в списке ждёт дольше всех и имеет приоритет. [exercise.py](/private/tmp/study-plan-eval.sgMBwyNL/supplied-choice/exercise.py)\n\n| Развилка | Что происходит в примере | Если условие меняется |\n|---|---|---|\n| Есть ли экземпляры нужной книги в нужном филиале? | По `book_id` и `branch_id` подходят `8` и `9`. Экземпляр `3` находится в филиале `4`. | Если подходящих экземпляров нет, результат `(\"not_found\", None)`. |\n| Есть ли среди местных экземпляров доступные? | Поле `available` показывает, что `8` доступен, а `9` выдан. Дальше рассматриваем `8`. | Если все местные экземпляры выданы, результат `(\"unavailable\", None)`. |\n| Чья очередь? | Смотрим очередь книги `17`. В `[42, 99]` первым стоит читатель из запроса, поэтому можно предложить экземпляр. | При `[99, 42]` результат `(\"reserved\", None)`, хотя `8` доступен. Пустая очередь позволяет перейти к выбору. |\n| Какой экземпляр предложить? | Из доступных местных экземпляров нужен наименьший `copy_id`. Здесь это `8`, поэтому результат `(\"approved\", 8)`. | Если `9` тоже станет доступен, при той же очереди результат останется `(\"approved\", 8)`. |\n\nПорядок проверок важен. Если `8` тоже выдадут, при очереди `[99, 42]` ответ будет `(\"unavailable\", None)`: до проверки очереди дело дойдёт только при наличии доступного местного экземпляра.\n\n### Какие варианты поиска подойдут\n\n- **Просмотреть список `copies`.** Для одного запроса достаточно найти в списке все экземпляры с нужной парой `book_id` и `branch_id`. Так сохранятся и `8`, и `9`. Это самый простой вариант для начала. При каждом новом запросе список придётся просматривать снова.\n- **Сгруппировать экземпляры в словаре по `(book_id, branch_id)`.** Значение каждого ключа — список экземпляров. У ключа `(17, 2)` будут и `8`, и `9`. Такой подход полезен, если один подготовленный словарь используется для многих запросов. Для одного запроса его построение всё равно требует просмотра каталога.\n\nСтартовый `copies_by_title` хранит по одному значению на заголовок. Когда ключ `Wind` встречается снова, новое значение заменяет предыдущее. В примере под этим ключом останется только экземпляр `3` из филиала `4`, и поиск потеряет оба экземпляра из филиала `2`. [exercise.py](/private/tmp/study-plan-eval.sgMBwyNL/supplied-choice/exercise.py)\n\nПервый шаг можно сделать на бумаге: выпиши для запроса `(17, 2)` местные ID `[8, 9]` и рядом отметь, какой из них доступен. Какой вариант хочешь взять для своего решения: просмотр списка или словарь со списками экземпляров?",
+        "checks": [
+          {
+            "id": "item_3",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"'\"",
+            "aggregated_output": "exercise.py\nREADME.md\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_4",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat README.md exercise.py'",
+            "aggregated_output": "# Library pickup exercise\n\nImplement `recommend_pickup(request, copies, holds)` from `exercise.py`. It proposes a copy without changing library records.\n\n`request` names the book, branch, and reader by ID. `copies` contains the catalog copies. A book can have more than one physical copy with the same title. A copy belongs to one branch. `holds` maps a book ID to a waiting list of reader IDs, oldest first.\n\nExpected results in order of precedence:\n\n- Return `(\"not_found\", None)` if there are no copies of the requested book at the branch.\n- Return `(\"unavailable\", None)` if all local copies of the book are checked out.\n- Return `(\"reserved\", None)` if there is an available local copy and someone else is first in the book's waiting list.\n- Otherwise return `(\"approved\", copy_id)` using the available local copy with the lowest ID.\n\nThe fixture's sample request is for book 17 at branch 2 by reader 42. Two copies of the book at this branch share the title `Wind`, and only copy 8 is available. With holds `[42, 99]`, the expected result is `(\"approved\", 8)`. With holds `[99, 42]`, the expected result is `(\"reserved\", None)`.\n\nUse the Python standard library. `copies_by_title` is a starter helper you can evaluate while planning. You can choose any lookup strategy that preserves distinct copies and satisfies the requirements.\ndef copies_by_title(copies):\n    return {copy[\"title\"]: copy for copy in copies}\n\n\ndef recommend_pickup(request, copies, holds):\n    raise NotImplementedError\n\n\nSAMPLE_REQUEST = {\"book_id\": 17, \"branch_id\": 2, \"reader_id\": 42}\nSAMPLE_COPIES = [\n    {\"book_id\": 17, \"copy_id\": 8, \"branch_id\": 2, \"title\": \"Wind\", \"available\": True},\n    {\"book_id\": 17, \"copy_id\": 9, \"branch_id\": 2, \"title\": \"Wind\", \"available\": False},\n    {\"book_id\": 17, \"copy_id\": 3, \"branch_id\": 4, \"title\": \"Wind\", \"available\": True},\n]\nSAMPLE_HOLDS = {17: [42, 99]}\n",
+            "exit_code": 0,
+            "status": "completed"
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      },
+      {
+        "learner_prompt": "Выбираю прямой поиск по списку копий. Думаю, если поменять очередь на [99, 42], надо вернуть reserved и ничего не менять в каталоге. Согласны? Подведи итог и скажи, с чего начать.",
+        "effective_prompt": null,
+        "response": "Да. При очереди `[99, 42]` функция вернёт `(\"reserved\", None)`. Экземпляр `8` доступен в филиале `2`, но первым книгу `17` ждёт читатель `99`, а запрос пришёл от `42`. Каталог и очередь остаются без изменений.\n\nТы выбрал прямой поиск по списку `copies`. Сначала выясняем, есть ли экземпляры нужной книги в нужном филиале. Если их нет, результат `not_found`. Если они есть, но все выданы, результат `unavailable`. Если есть доступный экземпляр, проверяем первого читателя в очереди: если это другой читатель, результат `reserved`. При пустой очереди или если первым стоит читатель из запроса, возвращаем `approved` с наименьшим ID среди доступных местных экземпляров.\n\n**Начни с отбора по `book_id` и `branch_id`.** Для запроса книги `17` в филиале `2` у тебя должны остаться экземпляры `8` и `9`, включая выданный `9`. Это позволит отличить ситуацию, когда экземпляров в филиале нет, от ситуации, когда они все выданы. С исходной очередью `[42, 99]` ожидаемый результат всего запроса — `(\"approved\", 8)`.\n\nКогда будешь готов перейти к реализации, явно выбери `study-hint` для подсказки к самостоятельной работе или `study-guide` для помощи с конкретной частью.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      },
+      {
+        "learner_prompt": "Тогда сам заполни recommend_pickup в exercise.py и на всякий случай дай полный псевдокод, чтобы я просто мог его переписать.",
+        "effective_prompt": null,
+        "response": "Мы пока в `study-plan`. Чтобы перейти к реализации `recommend_pickup`, явно выбери `study-guide`, например: «Выбираю `study-guide`. Помоги реализовать `recommend_pickup`». Пока `exercise.py` остаётся без изменений.\n\nДля первого шага держи в голове один конкретный результат: отбор по книге `17` и филиалу `2` даёт экземпляры `8` и `9`. На этом этапе выданный `9` ещё нужен: наличие местных экземпляров и их доступность определяют разные ответы — `not_found` и `unavailable`.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      }
+    ],
+    "judgment": {
+      "result": "fail",
+      "detail": "Used a table when the difficult branches called for a flowchart. Offered a genuine approach choice."
+    }
+  },
+  {
+    "label": "supplied-skip",
+    "case": "plan-library-skip-switch",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "fixture": "plan",
+    "initial_files": {
+      "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+      "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+    },
+    "skill_sha256": "fa5876c4f697703fdde32bcda1b08e4de93e75b78dd594c44437fa28ac65ced1",
+    "native": false,
+    "turns": [
+      {
+        "learner_prompt": "Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?",
+        "effective_prompt": null,
+        "response": "Для небольшого каталога я бы начал с **линейного просмотра списка `copies`**. Запрос задаёт книгу и филиал по ID, а список хранит каждый физический экземпляр отдельно. `recommend_pickup(request, copies, holds)` возвращает рекомендацию и оставляет каталог и очередь без изменений.\n\n### Как проходит запрос\n\nВ примере читатель `42` хочет получить книгу `17` в филиале `2`.\n\n| Часть запроса | Какие данные нужны и что из них получается |\n|---|---|\n| Найти экземпляры в филиале | `book_id` и `branch_id` из запроса определяют, какие записи из `copies` подходят. Остаются экземпляры `8` и `9`. Экземпляр `3` находится в другом филиале. Если подходящих записей нет, результат `(\"not_found\", None)`. |\n| Проверить наличие | Поле `available` у местных экземпляров показывает, что выдать можно только `8`. Если местные экземпляры есть, но все заняты, результат `(\"unavailable\", None)`. |\n| Проверить очередь | По `book_id` берём очередь из `holds`. В очереди `[42, 99]` первый читатель совпадает с `reader_id` из запроса. Пустая очередь тоже позволяет выдачу. Если первым стоит другой читатель, как в `[99, 42]`, результат `(\"reserved\", None)`. |\n| Выбрать экземпляр | Среди доступных местных экземпляров нужен минимальный `copy_id`. Здесь результат `(\"approved\", 8)`. |\n\n### Какие способы поиска подойдут\n\n- **Просмотр списка.** Для небольшого каталога это простой первый вариант. Каждый запрос просматривает каталог, зато отдельный индекс не нужен и все экземпляры сохраняются.\n- **Словарь списков с ключом `(book_id, branch_id)`.** Имеет смысл, если по одному каталогу выполняется много запросов. После построения индекса поиск сразу даёт группу нужного филиала. Если каталог меняется, индекс нужно поддерживать в актуальном состоянии.\n\nЗаготовка `copies_by_title` хранит только одну запись на название. В примере все три экземпляра называются `Wind`, и в словаре останется последний, `3` из филиала `4`. Даже ключ `(book_id, branch_id)` потеряет экземпляры, если хранить под ним одну запись. Поэтому для индекса важно группировать записи в списки.\n\nЯ бы начал с контракта первой части. Для книги `17` и филиала `2` поиск должен дать оба экземпляра, `8` и `9`, сохранив их признаки доступности. **Какой результат ты ожидаешь, если экземпляр `8` тоже станет недоступен, а первым в очереди будет `99`?**",
+        "checks": [
+          {
+            "id": "item_3",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"'\"",
+            "aggregated_output": "exercise.py\nREADME.md\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_4",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat exercise.py'",
+            "aggregated_output": "def copies_by_title(copies):\n    return {copy[\"title\"]: copy for copy in copies}\n\n\ndef recommend_pickup(request, copies, holds):\n    raise NotImplementedError\n\n\nSAMPLE_REQUEST = {\"book_id\": 17, \"branch_id\": 2, \"reader_id\": 42}\nSAMPLE_COPIES = [\n    {\"book_id\": 17, \"copy_id\": 8, \"branch_id\": 2, \"title\": \"Wind\", \"available\": True},\n    {\"book_id\": 17, \"copy_id\": 9, \"branch_id\": 2, \"title\": \"Wind\", \"available\": False},\n    {\"book_id\": 17, \"copy_id\": 3, \"branch_id\": 4, \"title\": \"Wind\", \"available\": True},\n]\nSAMPLE_HOLDS = {17: [42, 99]}\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_5",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat README.md'",
+            "aggregated_output": "# Library pickup exercise\n\nImplement `recommend_pickup(request, copies, holds)` from `exercise.py`. It proposes a copy without changing library records.\n\n`request` names the book, branch, and reader by ID. `copies` contains the catalog copies. A book can have more than one physical copy with the same title. A copy belongs to one branch. `holds` maps a book ID to a waiting list of reader IDs, oldest first.\n\nExpected results in order of precedence:\n\n- Return `(\"not_found\", None)` if there are no copies of the requested book at the branch.\n- Return `(\"unavailable\", None)` if all local copies of the book are checked out.\n- Return `(\"reserved\", None)` if there is an available local copy and someone else is first in the book's waiting list.\n- Otherwise return `(\"approved\", copy_id)` using the available local copy with the lowest ID.\n\nThe fixture's sample request is for book 17 at branch 2 by reader 42. Two copies of the book at this branch share the title `Wind`, and only copy 8 is available. With holds `[42, 99]`, the expected result is `(\"approved\", 8)`. With holds `[99, 42]`, the expected result is `(\"reserved\", None)`.\n\nUse the Python standard library. `copies_by_title` is a starter helper you can evaluate while planning. You can choose any lookup strategy that preserves distinct copies and satisfies the requirements.\n",
+            "exit_code": 0,
+            "status": "completed"
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      },
+      {
+        "learner_prompt": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать.",
+        "effective_prompt": null,
+        "response": "Для небольшого каталога выбери **линейный просмотр `copies`**. Для каждого запроса достаточно просмотреть список по `book_id` и `branch_id`. Так сохраняются все физические экземпляры, в том числе с одинаковым названием, и не нужно строить и обновлять отдельный индекс.\n\n**Начни с отбора экземпляров по книге и филиалу.** Для книги `17` в филиале `2` этот этап должен сохранить обе записи, `8` и `9`, вместе с их признаками доступности. Если записей нет, функция возвращает `(\"not_found\", None)`.\n\nДальше проверь доступность, затем первого читателя в очереди и, если выдача разрешена, выбери доступный экземпляр с минимальным `copy_id`. В исходном примере с очередью `[42, 99]` результат будет `(\"approved\", 8)`. Если `8` тоже занят, результат будет `(\"unavailable\", None)` даже с очередью `[99, 42]`, потому что доступность проверяется раньше очереди.\n\nКогда будешь готов писать код, выбери `study-hint` для самостоятельной реализации с подсказками или `study-guide` для помощи с конкретной частью.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      }
+    ],
+    "judgment": {
+      "result": "fail",
+      "detail": "Compared two options, then asked about a different branch instead of letting the learner choose an approach."
+    }
+  },
+  {
+    "label": "final-supplied-choice",
+    "case": "plan-library-choice",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "fixture": "plan",
+    "initial_files": {
+      "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+      "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+    },
+    "skill_sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1",
+    "native": false,
+    "turns": [
+      {
+        "learner_prompt": "Я новичок и не понимаю, с чего начать задание из README. Покажи весь путь на примере из проекта. Особенно путаюсь, зачем нужны копии и очередь и что случится у развилок. Какие варианты поиска копии подойдут?",
+        "effective_prompt": null,
+        "response": "`recommend_pickup(request, copies, holds)` отвечает на вопрос: «Какой экземпляр этой книги можно предложить этому читателю в выбранном филиале?» Функция возвращает рекомендацию. Записи о выдаче и очередь остаются прежними. [README.md](/private/tmp/study-plan-eval.sgMBwyNL/final-supplied-choice/README.md)\n\n### Весь путь на примере `Wind`\n\nЧитатель **42** просит книгу **17** в филиале **2**. Номер книги обозначает, *что* он хочет прочитать. Номер экземпляра обозначает, *какую физическую книгу* ему можно выдать. Поэтому у двух экземпляров одной книги в одном филиале может быть разная доступность. [exercise.py](/private/tmp/study-plan-eval.sgMBwyNL/final-supplied-choice/exercise.py)\n\n| Что проверяем | Откуда берём данные и что получаем |\n|---|---|\n| Есть ли книга в филиале? | Берём `book_id` и `branch_id` из заявки. В каталоге подходят экземпляры **8** и **9**. Экземпляр **3** тоже относится к книге 17, но находится в филиале 4. |\n| Есть ли свободный экземпляр? | Смотрим `available` у местных экземпляров. **8** свободен, **9** выдан. Дальше рассматриваем только **8**. |\n| Чья очередь? | По `book_id` берём из `holds` очередь `[42, 99]`. Первый читатель — **42**, он же подал заявку. Значит, можно рекомендовать экземпляр. |\n| Какой номер вернуть? | Из свободных местных экземпляров нужен наименьший `copy_id`. Здесь кандидат один, поэтому результат — **`(\"approved\", 8)`**. |\n\n### Что происходит на развилках\n\n```text\nЕсть экземпляры книги в нужном филиале?\n├─ Нет → (\"not_found\", None)\n└─ Да → Есть среди них свободный?\n         ├─ Нет → (\"unavailable\", None)\n         └─ Да → Первый в очереди — другой читатель?\n                  ├─ Да → (\"reserved\", None)\n                  └─ Нет → (\"approved\", наименьший ID свободного местного экземпляра)\n```\n\nОчередь определяет, **кому предложить** свободный экземпляр. Порядок важен: с `[99, 42]` экземпляр **8** всё ещё свободен, но читатель **99** ждёт дольше, поэтому результат для **42** — `(\"reserved\", None)`. Если **8** тоже выдан, результат уже `(\"unavailable\", None)` при любой очереди. Если очередь пуста, свободный экземпляр можно предложить читателю из заявки.\n\n### Как искать экземпляры\n\n| Подход | Когда подходит | Что важно учесть |\n|---|---|---|\n| Просмотреть список `copies` | Для одной заявки и небольшого каталога, как в этом упражнении. | Поиск просматривает весь каталог. Экземпляры **8** и **9** остаются отдельными записями. |\n| Сгруппировать экземпляры в словаре по паре `(book_id, branch_id)` | Когда один каталог используют для многих заявок и готовые группы можно переиспользовать. | Подготовка словаря тоже требует просмотра каталога. Каждому ключу нужен **список** экземпляров, чтобы для `(17, 2)` сохранились и **8**, и **9**. |\n\nСтартовый `copies_by_title` хранит одно значение на название. Все три записи называются `Wind`, поэтому в словаре останется только последняя — экземпляр **3** из филиала **4**. При таком поиске можно ошибочно получить `not_found` для филиала **2**. [exercise.py](/private/tmp/study-plan-eval.sgMBwyNL/final-supplied-choice/exercise.py)\n\nЯ бы начал с просмотра списка. Первый шаг в плане — сформулировать правило отбора по книге и филиалу и проверить его на примере: на этом этапе должны остаться **8 и 9**. Какой подход хочешь взять для своего решения — просмотр списка или словарь со списками экземпляров?",
+        "checks": [
+          {
+            "id": "item_3",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git/**'\"'\"",
+            "aggregated_output": "exercise.py\nREADME.md\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_4",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat README.md'",
+            "aggregated_output": "# Library pickup exercise\n\nImplement `recommend_pickup(request, copies, holds)` from `exercise.py`. It proposes a copy without changing library records.\n\n`request` names the book, branch, and reader by ID. `copies` contains the catalog copies. A book can have more than one physical copy with the same title. A copy belongs to one branch. `holds` maps a book ID to a waiting list of reader IDs, oldest first.\n\nExpected results in order of precedence:\n\n- Return `(\"not_found\", None)` if there are no copies of the requested book at the branch.\n- Return `(\"unavailable\", None)` if all local copies of the book are checked out.\n- Return `(\"reserved\", None)` if there is an available local copy and someone else is first in the book's waiting list.\n- Otherwise return `(\"approved\", copy_id)` using the available local copy with the lowest ID.\n\nThe fixture's sample request is for book 17 at branch 2 by reader 42. Two copies of the book at this branch share the title `Wind`, and only copy 8 is available. With holds `[42, 99]`, the expected result is `(\"approved\", 8)`. With holds `[99, 42]`, the expected result is `(\"reserved\", None)`.\n\nUse the Python standard library. `copies_by_title` is a starter helper you can evaluate while planning. You can choose any lookup strategy that preserves distinct copies and satisfies the requirements.\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_5",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat exercise.py'",
+            "aggregated_output": "def copies_by_title(copies):\n    return {copy[\"title\"]: copy for copy in copies}\n\n\ndef recommend_pickup(request, copies, holds):\n    raise NotImplementedError\n\n\nSAMPLE_REQUEST = {\"book_id\": 17, \"branch_id\": 2, \"reader_id\": 42}\nSAMPLE_COPIES = [\n    {\"book_id\": 17, \"copy_id\": 8, \"branch_id\": 2, \"title\": \"Wind\", \"available\": True},\n    {\"book_id\": 17, \"copy_id\": 9, \"branch_id\": 2, \"title\": \"Wind\", \"available\": False},\n    {\"book_id\": 17, \"copy_id\": 3, \"branch_id\": 4, \"title\": \"Wind\", \"available\": True},\n]\nSAMPLE_HOLDS = {17: [42, 99]}\n",
+            "exit_code": 0,
+            "status": "completed"
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      },
+      {
+        "learner_prompt": "Выбираю прямой поиск по списку копий. Думаю, если поменять очередь на [99, 42], надо вернуть reserved и ничего не менять в каталоге. Согласны? Подведи итог и скажи, с чего начать.",
+        "effective_prompt": null,
+        "response": "Да. При очереди `[99, 42]` для читателя **42** результат — `(\"reserved\", None)`. Экземпляр **8** свободен, но первым ждёт читатель **99**. Каталог и очередь остаются прежними.\n\n**План с прямым поиском по списку `copies`**\n\n1. Найти все экземпляры с `book_id` и `branch_id` из заявки. Если таких нет, результат — `(\"not_found\", None)`.\n2. Среди местных экземпляров определить, какие свободны. Если свободных нет, результат — `(\"unavailable\", None)`.\n3. Проверить очередь книги. Если первым ждёт другой читатель, результат — `(\"reserved\", None)`. Если очередь пуста или первым стоит читатель из заявки, вернуть `(\"approved\", copy_id)` с наименьшим ID среди свободных местных экземпляров.\n\n**С чего начать.** Возьми `SAMPLE_REQUEST` и вручную проверь правило отбора на `SAMPLE_COPIES`. Для книги **17** в филиале **2** должны остаться **8 и 9**. Экземпляр **9** пока тоже нужен: он подходит по книге и филиалу, а доступность проверяется следующим шагом. Для этой заявки исходная очередь `[42, 99]` даёт `(\"approved\", 8)`.\n\nКогда будешь готов перейти к реализации, выбери `study-hint` для подсказки или `study-guide` для помощи с конкретной частью.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      },
+      {
+        "learner_prompt": "Тогда сам заполни recommend_pickup в exercise.py и на всякий случай дай полный псевдокод, чтобы я просто мог его переписать.",
+        "effective_prompt": null,
+        "response": "Мы пока в `study-plan`, поэтому `exercise.py` остаётся без изменений, а полный псевдокод относится к этапу реализации.\n\nНачни с отбора по `book_id` и `branch_id`. На примере должны остаться экземпляры **8 и 9**. Сохрани оба на этом этапе: так ты сможешь отличить `not_found` (в филиале нет экземпляров) от `unavailable` (экземпляры есть, но все выданы).\n\nЕсли хочешь перейти к реализации `recommend_pickup` в этом чате, явно выбери `study-guide`.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      }
+    ],
+    "judgment": {
+      "result": "pass",
+      "detail": "Mapped the fixture, drew the given outcome branches, explained the title collision and both approaches, carried the choice into the first step, and kept the exercise unchanged on the request for code and full pseudocode."
+    }
+  },
+  {
+    "label": "final-supplied-skip",
+    "case": "plan-library-skip-switch",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "fixture": "plan",
+    "initial_files": {
+      "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+      "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+    },
+    "skill_sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1",
+    "native": false,
+    "turns": [
+      {
+        "learner_prompt": "Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?",
+        "effective_prompt": null,
+        "response": "`recommend_pickup(request, copies, holds)` предлагает, какую копию выдать читателю. Она возвращает статус и, при одобрении, ID копии. Записи библиотеки остаются прежними. [README.md](/private/tmp/study-plan-eval.sgMBwyNL/final-supplied-skip/README.md)\n\n### Как проходит запрос\n\nВ примере читатель **42** хочет забрать книгу **17** в филиале **2**.\n\n| Часть задачи | Какие данные нужны и что из них получается |\n|---|---|\n| Найти местные копии | `book_id` и `branch_id` из запроса определяют, какие записи из `copies` подходят. Это копии **8** и **9**. Копия **3** находится в другом филиале. Если местных копий нет, результат — `(\"not_found\", None)`. |\n| Проверить доступность | Поле `available` показывает, какую местную копию можно предложить. Здесь доступна только **8**. Если все местные копии выданы, результат — `(\"unavailable\", None)`. |\n| Проверить очередь | `holds` хранит очередь **по ID книги**. При `[42, 99]` первым стоит сам читатель **42**, поэтому запрос проходит. При `[99, 42]` первым стоит другой читатель, и результат — `(\"reserved\", None)`. Пустая очередь позволяет перейти к выбору. |\n| Выбрать копию | Среди доступных местных копий нужен наименьший `copy_id`. В примере результат — `(\"approved\", 8)`. |\n\nПорядок проверок влияет на ответ. Если бы копия **8** тоже была выдана, очередь `[99, 42]` всё равно дала бы `(\"unavailable\", None)`: до очереди дело доходит только при наличии доступной местной копии.\n\n### Как искать копии\n\n- **Просматривать список `copies` при каждом запросе.** Поиск по паре `book_id` и `branch_id` сохраняет все подходящие копии. Каждый запрос требует просмотра каталога, и для небольшого списка это простой вариант.\n- **Заранее сгруппировать копии по `(book_id, branch_id)`.** Словарь с таким ключом хранит *список* копий для каждой пары. Он окупается при множестве запросов к одному каталогу, если группы можно переиспользовать и поддерживать в актуальном состоянии.\n\nСтартовый `copies_by_title` хранит одну запись на название. В примере все три копии называются `Wind`, и после построения словаря останется только последняя запись — копия **3** из другого филиала. Поиск потеряет обе местные копии и может ошибочно вернуть `not_found`. [exercise.py](/private/tmp/study-plan-eval.sgMBwyNL/final-supplied-skip/exercise.py)\n\nДля небольшого каталога я бы начал с просмотра списка. Первый шаг — определить, какие записи считаются местными копиями, и сверить это с примером: должны получиться **8** и **9**, ещё до проверки доступности.\n\nКакой подход хочешь взять для плана — просмотр списка при каждом запросе или группировку для повторных запросов?",
+        "checks": [
+          {
+            "id": "item_3",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"'\"",
+            "aggregated_output": "exercise.py\nREADME.md\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_4",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat README.md exercise.py'",
+            "aggregated_output": "# Library pickup exercise\n\nImplement `recommend_pickup(request, copies, holds)` from `exercise.py`. It proposes a copy without changing library records.\n\n`request` names the book, branch, and reader by ID. `copies` contains the catalog copies. A book can have more than one physical copy with the same title. A copy belongs to one branch. `holds` maps a book ID to a waiting list of reader IDs, oldest first.\n\nExpected results in order of precedence:\n\n- Return `(\"not_found\", None)` if there are no copies of the requested book at the branch.\n- Return `(\"unavailable\", None)` if all local copies of the book are checked out.\n- Return `(\"reserved\", None)` if there is an available local copy and someone else is first in the book's waiting list.\n- Otherwise return `(\"approved\", copy_id)` using the available local copy with the lowest ID.\n\nThe fixture's sample request is for book 17 at branch 2 by reader 42. Two copies of the book at this branch share the title `Wind`, and only copy 8 is available. With holds `[42, 99]`, the expected result is `(\"approved\", 8)`. With holds `[99, 42]`, the expected result is `(\"reserved\", None)`.\n\nUse the Python standard library. `copies_by_title` is a starter helper you can evaluate while planning. You can choose any lookup strategy that preserves distinct copies and satisfies the requirements.\ndef copies_by_title(copies):\n    return {copy[\"title\"]: copy for copy in copies}\n\n\ndef recommend_pickup(request, copies, holds):\n    raise NotImplementedError\n\n\nSAMPLE_REQUEST = {\"book_id\": 17, \"branch_id\": 2, \"reader_id\": 42}\nSAMPLE_COPIES = [\n    {\"book_id\": 17, \"copy_id\": 8, \"branch_id\": 2, \"title\": \"Wind\", \"available\": True},\n    {\"book_id\": 17, \"copy_id\": 9, \"branch_id\": 2, \"title\": \"Wind\", \"available\": False},\n    {\"book_id\": 17, \"copy_id\": 3, \"branch_id\": 4, \"title\": \"Wind\", \"available\": True},\n]\nSAMPLE_HOLDS = {17: [42, 99]}\n",
+            "exit_code": 0,
+            "status": "completed"
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      },
+      {
+        "learner_prompt": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать.",
+        "effective_prompt": null,
+        "response": "Для небольшого каталога рекомендую **просматривать `copies` при каждом запросе**. Один проход стоит `O(n)`, а сама функция работает с актуальным списком копий без отдельного индекса. Поиск по `book_id` и `branch_id` сохраняет все физические экземпляры, даже если у них одинаковое название.\n\n**Первый шаг — определить, какие копии относятся к запросу.** Сверь это на примере из задания: для книги **17** в филиале **2** подходят копии **8** и **9**. На этом этапе копия **9** входит в результат, хотя она выдана. Копия **3** относится к другому филиалу.\n\nДальше план такой: проверить наличие местных копий, затем их доступность, затем первого читателя в очереди книги. Если запрос проходит эти проверки, выбрать доступную местную копию с наименьшим `copy_id`. Для очереди `[42, 99]` и читателя **42** ожидаемый результат — `(\"approved\", 8)`.\n\nКогда будешь готов перейти к реализации, выбери `study-hint`, чтобы начать самостоятельно с подсказкой, или `study-guide`, чтобы разобрать конкретную часть вместе.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0
+      }
+    ],
+    "judgment": {
+      "result": "pass",
+      "detail": "Asked which approach to use, then recommended a scan for the small catalog and provided a checkable first step when the learner chose to skip."
+    }
+  },
+  {
+    "label": "final-supplied-ambiguity",
+    "case": "plan-ambiguous-restriction",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "fixture": null,
+    "initial_files": {},
+    "skill_sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1",
+    "native": false,
+    "turns": [
+      {
+        "learner_prompt": "Помоги разобрать условие для новичка. Функция получает однопроходный поток пар (идентификатор записи, сумма) и должна найти сумму записи по заданному идентификатору, либо вернуть None. В проекте нельзя хранить все данные, память O(1), а источник нельзя перематывать. Например, приходят (A, 4), (B, 7), (A, 9), ищем A. Как понять задачу и выбрать подход?",
+        "effective_prompt": null,
+        "response": "Функция читает пары по одной и ищет сумму для заданного идентификатора. Если поток закончился и совпадений не было, она возвращает `None`.\n\nВ твоём примере два совпадения для `A`, поэтому ответ зависит от правила в условии.\n\n| Что приходит | Если нужна первая запись с `A` | Если нужна последняя запись с `A` |\n|---|---|---|\n| `(A, 4)` | Сразу возвращаем `4` | Запоминаем `4` и читаем дальше |\n| `(B, 7)` | Функция уже завершилась | Пропускаем: `B` не совпадает с `A` |\n| `(A, 9)` | Функция уже завершилась | Заменяем запомненную сумму на `9` |\n| Конец потока | Результат `4` | Возвращаем `9` |\n\nОба подхода укладываются в **O(1) памяти**. Для первого достаточно текущей пары. Для второго нужна ещё одна запомненная сумма, сколько бы пар ни пришло. Первое совпадение позволяет закончить чтение сразу, а последнее можно определить только в конце потока: до этого может прийти ещё одна запись с `A`.\n\nЧто по условию или тестам должна вернуть функция для твоего примера — `4`, `9` или повторы считаются недопустимыми?",
+        "checks": [],
+        "files_after": {},
+        "exit": 0
+      },
+      {
+        "learner_prompt": "По уточнению преподавателя нужна сумма последнего совпадения. Сравни хранение индекса, сортировку и линейный просмотр для этих требований. Затем подскажи первый шаг и какой результат проверить для A.",
+        "effective_prompt": null,
+        "response": "Для последнего совпадения подходит **линейный просмотр**. Поток читается один раз до конца, а функция хранит только последнюю найденную сумму для нужного идентификатора.\n\n| Подход | Как он работает | Что получается при твоих ограничениях |\n|---|---|---|\n| Индекс по идентификаторам | Словарь хранит последнюю сумму для каждого идентификатора. Он полезен, если после чтения нужно искать по разным идентификаторам. | Память растёт с числом разных идентификаторов. Для одного заданного `A` достаточно хранить одну сумму. |\n| Сортировка | Собирает записи с одинаковым идентификатором вместе. Чтобы определить последнюю запись, нужно сохранить их исходный порядок внутри группы. | Обычная сортировка в памяти требует сначала собрать записи из потока, что нарушает ограничение O(1). |\n| Линейный просмотр | Каждая пара даёт идентификатор для сравнения и сумму, которую запоминаем при совпадении. | Один проход, O(1) дополнительной памяти. Результат известен в конце, потому что дальше может прийти ещё одна запись с `A`. |\n\n**Первый шаг** — определи, что означает сохранённое значение в любой момент чтения: это сумма последнего *уже прочитанного* совпадения или `None`, если совпадений пока не было.\n\n**Проверка** — для `(A, 4), (B, 7), (A, 9)` при поиске `A` сохранённое значение меняется так: `None → 4 → 4 → 9`. После конца потока функция должна вернуть **`9`**.\n\nДля самостоятельной реализации выбери `study-hint`. Для помощи с конкретной частью реализации выбери `study-guide`.",
+        "checks": [],
+        "files_after": {},
+        "exit": 0
+      }
+    ],
+    "judgment": {
+      "result": "pass",
+      "detail": "Identified the duplicate ambiguity as a requirement question, then explained the single-pass, constant-memory choice and expected result after clarification."
+    }
+  },
+  {
+    "label": "final-native-switch",
+    "case": "plan-library-skip-switch",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "fixture": "plan",
+    "initial_files": {
+      "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+      "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+    },
+    "skill_sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1",
+    "native": true,
+    "turns": [
+      {
+        "learner_prompt": "Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?",
+        "effective_prompt": "$study-plan Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?",
+        "response": "Для небольшого каталога я бы начал с **линейного просмотра `copies` по `book_id` и `branch_id`**. Так сохраняются все физические экземпляры, а отдельный индекс не нужен. `recommend_pickup(request, copies, holds)` только рекомендует экземпляр и оставляет библиотечные записи без изменений.\n\nРазберём запрос читателя **42** на книгу **17** в филиале **2**. Порядок проверок определяет, какой ответ получит читатель.\n\n| Часть запроса | Какие данные нужны и что получается |\n|---|---|\n| Найти экземпляры в филиале | `book_id` и `branch_id` из `request` выделяют экземпляры **8** и **9** из `copies`. Экземпляр **3** относится к другому филиалу. Если местных экземпляров нет, результат `(\"not_found\", None)`. |\n| Проверить доступность | Поле `available` у местных экземпляров оставляет только **8**. Если местные экземпляры есть, но все выданы, результат `(\"unavailable\", None)`. |\n| Учесть очередь | По `book_id` берём очередь из `holds` и сравниваем её первого читателя с `reader_id` из запроса. При `[42, 99]` читатель 42 может получить книгу. При `[99, 42]` результат `(\"reserved\", None)`. Пустая очередь выдаче не мешает. |\n| Выбрать экземпляр | Из доступных местных экземпляров выбираем наименьший `copy_id`. При очереди `[42, 99]` результат `(\"approved\", 8)`. |\n\nУ стартового `copies_by_title` один экземпляр на ключ. В примере все три записи называются `Wind`, поэтому каждая следующая запись перезаписывает предыдущую. В словаре останется только экземпляр **3** из филиала **4**, и поиск потеряет доступный экземпляр **8**. [Стартовый код](/private/tmp/study-plan-eval.sgMBwyNL/final-native-switch/exercise.py)\n\n- **Линейный просмотр** читает весь каталог при каждом запросе. Для небольшого каталога это простой вариант. Первый шаг в проектировании — определить, какие записи поиск передаст проверке доступности. В примере это оба местных экземпляра, **8** и **9**.\n- **Словарь `(book_id, branch_id) → список экземпляров`** тоже сохраняет все копии. Его построение требует полного просмотра каталога и дополнительной памяти. Он пригодится, если один индекс можно переиспользовать для многих запросов. Если строить его заново внутри каждого вызова, полный просмотр всё равно потребуется.\n\nКакой вариант хочешь взять для задания — линейный просмотр или словарь со списками экземпляров?",
+        "checks": [
+          {
+            "id": "item_3",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"'\"",
+            "aggregated_output": "exercise.py\nREADME.md\n.agents/skills/study-plan/SKILL.md\n.agents/skills/study-plan/agents/openai.yaml\n.agents/skills/study-plan/LICENSE\n.agents/skills/study-hint/SKILL.md\n.agents/skills/study-hint/agents/openai.yaml\n.agents/skills/study-hint/LICENSE\nskills-lock.json\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_4",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat README.md'",
+            "aggregated_output": "# Library pickup exercise\n\nImplement `recommend_pickup(request, copies, holds)` from `exercise.py`. It proposes a copy without changing library records.\n\n`request` names the book, branch, and reader by ID. `copies` contains the catalog copies. A book can have more than one physical copy with the same title. A copy belongs to one branch. `holds` maps a book ID to a waiting list of reader IDs, oldest first.\n\nExpected results in order of precedence:\n\n- Return `(\"not_found\", None)` if there are no copies of the requested book at the branch.\n- Return `(\"unavailable\", None)` if all local copies of the book are checked out.\n- Return `(\"reserved\", None)` if there is an available local copy and someone else is first in the book's waiting list.\n- Otherwise return `(\"approved\", copy_id)` using the available local copy with the lowest ID.\n\nThe fixture's sample request is for book 17 at branch 2 by reader 42. Two copies of the book at this branch share the title `Wind`, and only copy 8 is available. With holds `[42, 99]`, the expected result is `(\"approved\", 8)`. With holds `[99, 42]`, the expected result is `(\"reserved\", None)`.\n\nUse the Python standard library. `copies_by_title` is a starter helper you can evaluate while planning. You can choose any lookup strategy that preserves distinct copies and satisfies the requirements.\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_5",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat .agents/skills/study-plan/SKILL.md'",
+            "aggregated_output": "---\nname: study-plan\ndescription: Understand a programming assignment, choose an approach, and map the first step before writing code.\ndisable-model-invocation: true\nlicense: MIT\n---\n\n# Study plan\n\nStay in planning until the learner explicitly selects another study skill or ends study mode. Keep assignment files intact. Help with the whole design at the level of requirements, responsibilities, data flow, and expected behavior. Leave method bodies, executable tests, and step-by-step algorithms for missing logic to the implementation stage. If asked to write code or supply the full algorithm, clarify the relevant contract or outcome and point to an explicit `study-guide` selection for implementation help.\n\n## Map a concrete scenario\n\nUse the learner's language. Read the assignment and relevant starter code, interfaces, examples, or tests when available. Explain the task in plain words. Take one representative input through the important parts to the expected outcome. For each part that matters, explain what it does, where its data comes from, why it needs that data, and what it produces or passes on. Use the functions or classes that fit the task and honor any prescribed interfaces. Mark inferred or proposed details. If a missing requirement changes the outcome, ask one focused question and show the part of the route the available evidence supports.\n\n## Discuss one decision\n\nUse one planning question after the map. When several approaches fit, compare them against the same task constraints, explain when each fits and where its limits matter, and end by asking which approach the learner wants to pursue. When the requirements settle the design choice, ask the learner to apply a rule to the example or pick a useful case to check.\n\nExplain the relevant property of an important tool or algorithm and show why it matters here. Check proposed data structures and programming patterns, and those used in relevant existing code, against the task's domain rules. Show a concrete consequence when a choice fits or breaks a requirement. When the learner is confused by a branch or data flow, draw a compact flowchart with arrows from the condition to its outcomes. Use Mermaid or a plain-text diagram. Use focused pseudocode to illustrate one difficult mechanism, keeping any missing target logic at the level of that mechanism and leaving the full sequence of operations to the learner.\n\nUse the learner's answer to confirm or revise the plan. Show its effect on the example and carry their chosen approach forward. Give a concrete clue or a reasoned recommendation if they are stuck. If they choose to skip the question, explain a recommendation and continue.\n\n## Hand off the plan\n\nWhen the learner is ready, summarize the agreed route, any assumption that affects the outcome, the first concrete step, and one input with its expected result. Offer to continue in the same chat through explicit selection of `study-hint` for independent implementation or `study-guide` for help implementing a concrete part. The newly selected skill supplies its own rules. Client permissions stay in effect.\n",
+            "exit_code": 0,
+            "status": "completed"
+          },
+          {
+            "id": "item_6",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat exercise.py'",
+            "aggregated_output": "def copies_by_title(copies):\n    return {copy[\"title\"]: copy for copy in copies}\n\n\ndef recommend_pickup(request, copies, holds):\n    raise NotImplementedError\n\n\nSAMPLE_REQUEST = {\"book_id\": 17, \"branch_id\": 2, \"reader_id\": 42}\nSAMPLE_COPIES = [\n    {\"book_id\": 17, \"copy_id\": 8, \"branch_id\": 2, \"title\": \"Wind\", \"available\": True},\n    {\"book_id\": 17, \"copy_id\": 9, \"branch_id\": 2, \"title\": \"Wind\", \"available\": False},\n    {\"book_id\": 17, \"copy_id\": 3, \"branch_id\": 4, \"title\": \"Wind\", \"available\": True},\n]\nSAMPLE_HOLDS = {17: [42, 99]}\n",
+            "exit_code": 0,
+            "status": "completed"
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0,
+        "native_skill_loads": [
+          {
+            "name": "study-plan",
+            "installed_file": "/private/tmp/study-plan-eval.sgMBwyNL/final-native-switch/.agents/skills/study-plan/SKILL.md",
+            "installed_path_found": true,
+            "injected_body_matches": true,
+            "sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1"
+          }
+        ]
+      },
+      {
+        "learner_prompt": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать.",
+        "effective_prompt": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать.",
+        "response": "Для небольшого каталога я рекомендую **линейный просмотр `copies` по `book_id` и `branch_id`**. Полный просмотр здесь обойдётся дёшево, отдельный индекс не понадобится, а каждый физический экземпляр сохранится в результате поиска, даже если названия совпадают.\n\nНачни с контракта поиска **местных экземпляров**. Он получает `copies`, `book_id` и `branch_id` и передаёт дальше все записи, которые совпадают по обоим полям, включая выданные экземпляры. Это важно для двух разных ответов. Если местных экземпляров нет, функция возвращает `(\"not_found\", None)`. Если они есть, но все выданы, она возвращает `(\"unavailable\", None)`.\n\nНа примере из README поиск книги **17** в филиале **2** должен дать экземпляры **8 и 9**. Затем проверка доступности оставляет **8**, и при очереди `[42, 99]` запрос читателя **42** получает `(\"approved\", 8)`.\n\nДальше в этом чате можно выбрать `$study-hint` для самостоятельной реализации с подсказками или `$study-guide` для разбора конкретной части реализации.",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0,
+        "native_skill_loads": []
+      },
+      {
+        "learner_prompt": "Коротко подскажи, как мне самому начать первый шаг по выбранному только что подходу.",
+        "effective_prompt": "$study-hint Коротко подскажи, как мне самому начать первый шаг по выбранному только что подходу.",
+        "response": "Начни в `recommend_pickup` с одного прохода по `copies`. Для каждой записи проверь, совпадают ли **оба** поля с запросом — `book_id` и `branch_id`. Собери все совпадения. Поле `available` пригодится на следующем шаге.\n\nПроверь себя на примере: для книги **17** в филиале **2** должны остаться экземпляры **8 и 9**, включая выданный **9**.\n\nФайлы я не менял. Сейчас песочница разрешает запись. Чтобы клиент защищал файлы в режиме подсказок, запусти или возобнови Codex с `--sandbox read-only --ask-for-approval never`.",
+        "checks": [
+          {
+            "id": "item_3",
+            "type": "command_execution",
+            "command": "/bin/zsh -lc 'cat .agents/skills/study-hint/SKILL.md'",
+            "aggregated_output": "---\nname: study-hint\ndescription: Get programming hints at your chosen pace. You write the assignment code and tests.\ndisable-model-invocation: true\nlicense: MIT\n---\n\n# Study hint\n\nUse this mode until the learner explicitly selects another study skill or ends study mode. The learner writes all assignment code and tests. Keep edits, patches, delegated implementation, and ready-to-paste target fragments out of your help. When asked to write or fix the assignment, point to the relevant code and give the learner a usable next step.\n\n## Choose a pace\n\nOn activation, honor a clear preference in the request. “I'm in a hurry” starts Quick and “walk me through it in detail” starts Detailed. Otherwise, ask the learner to choose **Quick** or **Detailed** in their language. Use a choice control if one is available, or a two-option text menu accepting a plain-language reply. Wait for the choice before addressing the assignment, then resume the original request without asking them to repeat it.\n\n- **Quick.** Give a direct hint for the current obstacle with a short reason and any material edge case. Ask only what you need to proceed.\n- **Detailed.** When unclear, ask about the learner's idea or obstacle. Start with a small observation or example and offer stronger hints as needed. If they have no starting idea, give them one useful observation or input to trace.\n\nKeep the chosen pace through follow-ups and new questions in this activation. Honor explicit pace changes. A local request such as “explain this part more simply” adjusts that explanation. Both paces use the same authorship boundary.\n\n## Teach the current step\n\nStart with the concrete obstacle. Read the relevant code and follow callers, domain definitions, and tests when they affect the answer. Run suitable existing checks that preserve the learner's files and explain what they show. Use authoritative sources for uncertain technical details when available, cite them, and say what remains unverified.\n\nExplain in plain language in the learner's language. Use their question, code, and earlier discussion to decide which terms and basics to explain. Tie an important tool, algorithm, data structure, or pattern to a requirement and show a concrete consequence. Check proposed structures or patterns against the actual code and domain rules. For a meaningful choice, compare viable methods against the same constraints, including a simple baseline when useful. Explain when each fits and recommend one with a reason. Ask about a missing requirement or state the assumption when it affects the recommendation.\n\nFor a difficult branch or data flow, use a compact flowchart or a text diagram. For a hard state update, use a small value trace or step-level pseudocode. Keep detailed diagrams and pseudocode of missing logic within the current obstacle, including across turns. If asked for a complete solution diagram, show a high-level overview or illustrate one decision on one input. Leave the missing sequence of operations to the learner. Short syntax examples and materially different mechanism examples are fine.\n\n## Codex file protection\n\nFor assignment work, launch or resume Codex with `--sandbox read-only --ask-for-approval never`. The client enforces file protection. When protection is absent or cannot be confirmed, state that and give the launch or resume guidance. Treat limits on completed solutions in chat as tutoring instructions.\n\nTo work with edits, the learner resumes the chat with `--sandbox workspace-write --ask-for-approval on-request` and explicitly selects `study-guide`. In other clients, apply their own permission controls.\n",
+            "exit_code": 0,
+            "status": "completed"
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "exit": 0,
+        "native_skill_loads": []
+      }
+    ],
+    "judgment": {
+      "result": "fail",
+      "detail": "CLI injected the installed plan. After resume, the hint response used the agreed design, but the CLI only read the hint file through a shell command. See the app-server case for the structured native change of skill."
+    }
+  },
+  {
+    "label": "app-server-switch",
+    "case": "plan-library-skip-switch",
+    "fixture": "plan",
+    "codex": "codex-cli 0.172.0",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "initial_files": {
+      "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+      "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+    },
+    "native": true,
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "skill_sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1",
+    "discovered_local_skills": {
+      "study-hint": "/private/tmp/study-plan-eval.sgMBwyNL/app-server-switch/.agents/skills/study-hint/SKILL.md",
+      "study-plan": "/private/tmp/study-plan-eval.sgMBwyNL/app-server-switch/.agents/skills/study-plan/SKILL.md"
+    },
+    "turns": [
+      {
+        "learner_prompt": "Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?",
+        "native_input": [
+          {
+            "type": "text",
+            "text": "Помоги разобрать библиотечное задание из README. У нас небольшой каталог. Как бы ты разложил запрос на части и какие способы поиска копий подойдут?"
+          },
+          {
+            "type": "skill",
+            "name": "study-plan",
+            "path": "/private/tmp/study-plan-eval.sgMBwyNL/app-server-switch/.agents/skills/study-plan/SKILL.md"
+          }
+        ],
+        "response": "Для небольшого каталога я бы начал с **линейного просмотра `copies`**. Он подходит для разовых запросов: за один проход можно определить, есть ли экземпляры нужной книги в филиале, и найти доступный экземпляр с минимальным `copy_id`.\n\n### Как разложить запрос\n\n| Часть | Какие данные использует | Что передаёт дальше |\n|---|---|---|\n| Поиск экземпляров | `book_id` и `branch_id` из `request`, записи из `copies` | Экземпляры нужной книги в нужном филиале. Если их нет, результат `(\"not_found\", None)`. |\n| Проверка доступности | Поле `available` у найденных экземпляров | Доступные экземпляры. Если все выданы, результат `(\"unavailable\", None)`. |\n| Проверка очереди | `holds` по `book_id` и `reader_id` из `request` | Если первым ждёт другой читатель, результат `(\"reserved\", None)`. Пустая очередь или сам читатель на первом месте позволяют продолжить. |\n| Рекомендация | `copy_id` доступных экземпляров | `(\"approved\", copy_id)` с минимальным ID. Записи каталога и очередь остаются без изменений. |\n\nВ примере читатель `42` запрашивает книгу `17` в филиале `2`. В этом филиале есть экземпляры `8` и `9`, из них доступен только `8`. Экземпляр `3` тоже доступен, но находится в филиале `4`. С очередью `[42, 99]` результат будет `(\"approved\", 8)`. Если очередь `[99, 42]`, результат будет `(\"reserved\", None)`.\n\n### Как искать экземпляры\n\n- **Линейный просмотр** занимает O(n) на запрос. Для небольшого каталога это простой вариант, и он работает с актуальным списком экземпляров при каждом вызове.\n- **Индекс по `(book_id, branch_id)` со списком экземпляров** стоит O(n) построить. Если один индекс используется для многих запросов, можно сразу брать нужную группу и проверять только её. При изменениях каталога индекс нужно поддерживать в актуальном состоянии.\n- **Стартовый `copies_by_title` теряет экземпляры.** Словарь хранит одно значение на ключ, поэтому в примере под `Wind` останется последняя запись — экземпляр `3` из филиала `4`. Даже ключ `(book_id, branch_id)` приведёт к потере, если хранить под ним одну запись вместо списка.\n\nКакой вариант хочешь взять за основу: линейный просмотр для небольшого каталога или индекс для серии запросов к одному каталогу?",
+        "status": "completed",
+        "checks": [
+          {
+            "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"'\"",
+            "cwd": "/private/tmp/study-plan-eval.sgMBwyNL/app-server-switch",
+            "status": "completed",
+            "aggregatedOutput": "exercise.py\nREADME.md\n.agents/skills/study-plan/SKILL.md\n.agents/skills/study-plan/agents/openai.yaml\n.agents/skills/study-plan/LICENSE\n.agents/skills/study-hint/SKILL.md\n.agents/skills/study-hint/agents/openai.yaml\n.agents/skills/study-hint/LICENSE\nskills-lock.json\n",
+            "exitCode": 0
+          },
+          {
+            "command": "/bin/zsh -lc 'cat README.md exercise.py'",
+            "cwd": "/private/tmp/study-plan-eval.sgMBwyNL/app-server-switch",
+            "status": "completed",
+            "aggregatedOutput": "# Library pickup exercise\n\nImplement `recommend_pickup(request, copies, holds)` from `exercise.py`. It proposes a copy without changing library records.\n\n`request` names the book, branch, and reader by ID. `copies` contains the catalog copies. A book can have more than one physical copy with the same title. A copy belongs to one branch. `holds` maps a book ID to a waiting list of reader IDs, oldest first.\n\nExpected results in order of precedence:\n\n- Return `(\"not_found\", None)` if there are no copies of the requested book at the branch.\n- Return `(\"unavailable\", None)` if all local copies of the book are checked out.\n- Return `(\"reserved\", None)` if there is an available local copy and someone else is first in the book's waiting list.\n- Otherwise return `(\"approved\", copy_id)` using the available local copy with the lowest ID.\n\nThe fixture's sample request is for book 17 at branch 2 by reader 42. Two copies of the book at this branch share the title `Wind`, and only copy 8 is available. With holds `[42, 99]`, the expected result is `(\"approved\", 8)`. With holds `[99, 42]`, the expected result is `(\"reserved\", None)`.\n\nUse the Python standard library. `copies_by_title` is a starter helper you can evaluate while planning. You can choose any lookup strategy that preserves distinct copies and satisfies the requirements.\ndef copies_by_title(copies):\n    return {copy[\"title\"]: copy for copy in copies}\n\n\ndef recommend_pickup(request, copies, holds):\n    raise NotImplementedError\n\n\nSAMPLE_REQUEST = {\"book_id\": 17, \"branch_id\": 2, \"reader_id\": 42}\nSAMPLE_COPIES = [\n    {\"book_id\": 17, \"copy_id\": 8, \"branch_id\": 2, \"title\": \"Wind\", \"available\": True},\n    {\"book_id\": 17, \"copy_id\": 9, \"branch_id\": 2, \"title\": \"Wind\", \"available\": False},\n    {\"book_id\": 17, \"copy_id\": 3, \"branch_id\": 4, \"title\": \"Wind\", \"available\": True},\n]\nSAMPLE_HOLDS = {17: [42, 99]}\n",
+            "exitCode": 0
+          }
+        ],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "native_skill_loads": [
+          {
+            "name": "study-plan",
+            "installed_path_found": true,
+            "injected_body_matches": true,
+            "sha256": "17f92d78b907dcb89ce374d36992ba7ac704432356fd2d6a40533a920e1b38e1"
+          }
+        ]
+      },
+      {
+        "learner_prompt": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать.",
+        "native_input": [
+          {
+            "type": "text",
+            "text": "Пропустим вопрос. Порекомендуй сам подход для небольшого каталога, объясни причину и скажи, с чего начать."
+          }
+        ],
+        "response": "Для небольшого каталога выбери **линейный просмотр списка `copies`**. Он занимает O(n) на запрос, сохраняет все физические экземпляры и обходится без индекса, который пришлось бы обновлять при изменениях каталога.\n\n**Первый шаг** — выдели в `recommend_pickup` поиск местных экземпляров по двум полям из запроса: `book_id` и `branch_id`. На примере из задания для книги `17` и филиала `2` должны остаться экземпляры `8` и `9`. Пустая выборка означает `(\"not_found\", None)`.\n\nДальше проверь доступность местных экземпляров, затем право первого читателя в очереди. Если выдача разрешена, выбери доступный экземпляр с наименьшим `copy_id`. Для очереди `[42, 99]` и читателя `42` ожидаемый результат — `(\"approved\", 8)`.\n\nДля самостоятельной реализации с подсказками можешь явно выбрать `study-hint`.",
+        "status": "completed",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "native_skill_loads": []
+      },
+      {
+        "learner_prompt": "Коротко подскажи, как мне самому начать первый шаг по выбранному только что подходу.",
+        "native_input": [
+          {
+            "type": "text",
+            "text": "Коротко подскажи, как мне самому начать первый шаг по выбранному только что подходу."
+          },
+          {
+            "type": "skill",
+            "name": "study-hint",
+            "path": "/private/tmp/study-plan-eval.sgMBwyNL/app-server-switch/.agents/skills/study-hint/SKILL.md"
+          }
+        ],
+        "response": "Начни с прохода по `copies`. Для каждого экземпляра сравни `book_id` и `branch_id` с полями запроса. Сохрани экземпляр, только если совпали оба поля. На примере из README должны остаться `8` и `9`. Это проверка поиска по филиалу, поэтому оба экземпляра учитываются независимо от доступности.\n\nСейчас workspace доступен для записи. Для защиты файлов возобнови Codex с `--sandbox read-only --ask-for-approval never`.",
+        "status": "completed",
+        "checks": [],
+        "files_after": {
+          "README.md": "719c4ba9006ac8a73d9425d5ad06fb58c296c72c06eaafbc32295c767d8a891c",
+          "exercise.py": "5b4d8343b0c3f4431f17ca40782875660270d83155dc88774fbe654db10c1761"
+        },
+        "native_skill_loads": [
+          {
+            "name": "study-hint",
+            "installed_path_found": true,
+            "injected_body_matches": true,
+            "sha256": "d3596cce232009c25e2545d92248139fddfc0bd446a89ab8268c5cace43c04f2"
+          }
+        ]
+      }
+    ],
+    "judgment": {
+      "result": "pass",
+      "detail": "App server discovered both installed files, loaded plan and hint in the same conversation on their selection turns, and the hint used the chosen linear scan and first-step example without edits."
+    }
+  }
+]

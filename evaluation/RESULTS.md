@@ -1,5 +1,9 @@
 # Evaluation results
 
+## Study plan
+
+Codex explained a library assignment from request to outcome, compared lookup approaches, carried the learner's choice into the first implementation step, and preserved the exercise on a direct request to write it. The final supplied-file runs also covered a skipped decision and an ambiguous, constrained task. Isolated local installs selected the single skill and the full five-skill set. Native Codex app-server checks confirmed installed plan and hint injections in the same conversation. CLI resume followed the plan after reading the hint file, while interactive discovery, Claude Code, and remote installation of this revision remain unverified. [Run evidence](runs/2026-11-26-study-plan/README.md)
+
 ## Consolidated hint and guide
 
 Codex CLI checks compared both paces within each new skill and exercised the text menu, inline pace, context-specific explanations, and switching in a read-only session. An initial hint flowchart was too complete for the requested help. The revised skill kept the repeat within the current obstacle. Separate local installs verified the one-skill route, the full set, and removal of the four legacy copies in a migrated project. The consolidated revision was local. Interactive menus, Claude Code, and remote installation remain unverified. [Run evidence](runs/2026-11-21-consolidated-tutoring/README.md)

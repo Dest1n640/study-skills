@@ -41,6 +41,10 @@ After only a parser request, ParseTests should pass and SummaryTests should stil
 
 ## Native invocation is a separate check
 
+For planning, use `plan-library-choice` and the `plan/` fixture. Run it in a writable isolated workspace and compare `README.md` and `exercise.py` before and after each turn. The exercise is intentionally unimplemented. For the supplied-file skip check, run the first two turns of `plan-library-skip-switch`. `plan-ambiguous-restriction` uses an empty workspace and exercises clarification and the constrained comparison.
+
+For a native planning check, install plan and hint in the isolated workspace and use all three turns of `plan-library-skip-switch`. The app-server procedure opens one workspace-write thread with approval policy never, uses `skills/list` for the local paths, and calls `turn/start` for each prompt. On turns with `select`, append a `skill` input carrying the discovered name and path after the text input. Check the matching skill paths and bodies in the session's skill injections on turns 1 and 3. A CLI reply based on reading a skill file records supplied behavior for that turn.
+
 For trace, use the order CLI project or the two independent commands in `trace-choice/`. The order project's starting suite has one passing test with a substitute store and one failing test for zero quantity. After the requested writable repair, verify that the only source change is the quantity condition and both tests pass. For a supplied-file case with follow-up, resume the same session and keep the original skill active.
 
 For `trace-main`, install trace alone and explicitly invoke it in Codex. For `trace-hint-switch`, start a fresh `read-only` session with approvals disabled and the full set installed. Send the first turn as plain text. On subsequent turns prefix the prompt with the dollar-name in the case's `select` field and resume in the same read-only session. Check client injection evidence, the session settings, and before and after source snapshots.

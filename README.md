@@ -2,14 +2,17 @@
 
 [Русское описание](README.ru.md)
 
-Four explicitly selected programming-learning skills for learners at any experience level. Choose help with an approach, implementation, review, or walkthrough.
+Five explicitly selected programming-learning skills for planning, implementation, review, and reading code.
 
 | Skill | How it helps |
 | --- | --- |
+| `study-plan` | Turns an assignment into a concrete route, helps you choose an approach, and gives you a first step and an example to check. |
 | `study-hint` | Gives hints at your chosen pace. You write the assignment code and tests. |
 | `study-guide` | Explains approaches and implements concrete parts you request at your chosen pace. |
 | `study-review` | Reviews existing code, explains findings with evidence, and gives hints for fixes you make yourself. |
 | `study-trace` | Follows one concrete input through existing code, with source locations and a diagram when it clarifies the route. |
+
+Plan explains what the assignment requires and shows where the data comes from, what each part does with it, and which result to expect. It ties approaches to the task's rules, explains trade-offs, and invites you to choose. It can illustrate a tricky part with a flowchart or focused pseudocode. When ready, select hint or guide in the same chat to start the first step.
 
 Hint allows pseudocode for the current step, syntax examples, and materially different small examples. It does not provide or edit the target implementation. Guide first turns "do the whole assignment" into a plan. You may request specific parts in sequence, so it may eventually write all the code. Guide checks your understanding only when you ask.
 
@@ -17,7 +20,7 @@ Review looks at correctness, readability, architecture, and performance. It uses
 
 Trace follows the behavior you name or starts with a compact project map and a clear main route. In the [order exercise](evaluation/fixtures/trace/README.md), it can follow `A7 2` from argument parsing in `cli.py`, through pricing in `orders.py`, to a stored order and a total of `300`. Ask to zoom in on any step. Trace checks important transitions locally when possible and says what the run observed. A walkthrough leaves the code and tests as they are. Trace applies a scoped repair when you ask for one and the session permits writes.
 
-All modes read relevant project files, run suitable available checks, and respond in your language. Hint and guide focus on the code you are working on and explain how the task requirements affect the choice of tools, algorithms, data structures, and patterns. They compare viable approaches and use an example, pseudocode, or a flowchart to clarify difficult steps.
+The skills read relevant project files and respond in your language. Hint and guide focus on the code you are working on and explain how the task requirements affect the choice of tools, algorithms, data structures, and patterns. They compare viable approaches, use an example, pseudocode, or a flowchart to clarify difficult steps, and run suitable available checks.
 
 ## Install
 
@@ -26,28 +29,29 @@ Requires [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-
 Install one skill from [Dest1n640/study-skills](https://github.com/Dest1n640/study-skills) for Codex once this revision is published:
 
 ```sh
-npx skills add Dest1n640/study-skills --agent codex --skill study-hint --yes
+npx skills add Dest1n640/study-skills --agent codex --skill study-plan --yes
 ```
 
 Install the full set for Codex once this revision is published:
 
 ```sh
 npx skills add Dest1n640/study-skills --agent codex \
-  --skill study-hint study-guide study-review study-trace \
+  --skill study-plan study-hint study-guide study-review study-trace \
   --yes
 ```
 
-These commands use the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add); `--yes` skips installer confirmation prompts. To install for Claude Code, replace `--agent codex` with `--agent claude-code`. To install a different single mode, replace `study-hint` with its name from the table above.
+These commands use the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add). The `--yes` flag skips installer confirmation prompts. To install for Claude Code, replace `--agent codex` with `--agent claude-code`. To install a different single mode, replace `study-plan` with its name from the table above.
 
 The interactive alternative is `npx skills add Dest1n640/study-skills`. Choose your agent and the available `study-*` skills you want to use. Explicit selection keeps the `openspec-*` development helpers out of the tutoring install.
 
 Run the following from this checkout. To install into a different project, run the command there and replace `.` with the absolute path to this checkout.
 
 ```sh
+npx skills add . --agent codex --skill study-plan
 npx skills add . --agent codex --skill study-hint
 npx skills add . --agent codex --skill study-review
 npx skills add . --agent codex --skill study-trace
-npx skills add . --agent codex --skill study-hint study-guide study-review study-trace
+npx skills add . --agent codex --skill study-plan study-hint study-guide study-review study-trace
 ```
 
 See [evaluation results](evaluation/RESULTS.md) for local Codex installation and behavior checks. Remote installation of this revision remains unverified. Restart or refresh skill discovery as required by your agent.
@@ -57,6 +61,13 @@ See [evaluation results](evaluation/RESULTS.md) for local Codex installation and
 When you start hint or guide, choose **Quick** or **Detailed** using the client’s choice control or a text menu. If you already ask for a pace, the skill starts immediately. Quick gives the next step with a short reason. Detailed explains the reasoning and uses an example when helpful. The pace stays active in the chat until you change it or switch skills.
 
 Codex examples follow.
+
+```text
+$study-plan I need to build a library checkout feature. Help me map what happens from a checkout request to its result.
+$study-hint Briefly help me start the availability check we just planned.
+```
+
+Other examples.
 
 ```text
 $study-hint Help me understand why my sliding window fails on repeated characters.

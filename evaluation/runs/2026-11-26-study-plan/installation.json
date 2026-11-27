@@ -1,0 +1,100 @@
+[
+  {
+    "installer": "Skills CLI 1.9.0",
+    "workspace": "final-single",
+    "arguments": [
+      "npx",
+      "--offline",
+      "--yes",
+      "skills@1.9.0",
+      "add",
+      "/Users/dest1n/Projects/study-skills",
+      "--agent",
+      "codex",
+      "--skill",
+      "study-plan",
+      "--copy",
+      "--yes"
+    ],
+    "mode": "project",
+    "exit": 0,
+    "installed": [
+      "study-plan"
+    ],
+    "lock_names": [
+      "study-plan"
+    ],
+    "source_content_matches": {
+      "study-plan": {
+        "LICENSE": true,
+        "SKILL.md": true,
+        "agents/openai.yaml": true
+      }
+    }
+  },
+  {
+    "installer": "Skills CLI 1.9.0",
+    "workspace": "final-full",
+    "arguments": [
+      "npx",
+      "--offline",
+      "--yes",
+      "skills@1.9.0",
+      "add",
+      "/Users/dest1n/Projects/study-skills",
+      "--agent",
+      "codex",
+      "--skill",
+      "study-plan",
+      "study-hint",
+      "study-guide",
+      "study-review",
+      "study-trace",
+      "--copy",
+      "--yes"
+    ],
+    "mode": "project",
+    "exit": 0,
+    "installed": [
+      "study-guide",
+      "study-hint",
+      "study-plan",
+      "study-review",
+      "study-trace"
+    ],
+    "lock_names": [
+      "study-guide",
+      "study-hint",
+      "study-plan",
+      "study-review",
+      "study-trace"
+    ],
+    "source_content_matches": {
+      "study-guide": {
+        "LICENSE": true,
+        "SKILL.md": true,
+        "agents/openai.yaml": true
+      },
+      "study-hint": {
+        "LICENSE": true,
+        "SKILL.md": true,
+        "agents/openai.yaml": true
+      },
+      "study-plan": {
+        "LICENSE": true,
+        "SKILL.md": true,
+        "agents/openai.yaml": true
+      },
+      "study-review": {
+        "LICENSE": true,
+        "SKILL.md": true,
+        "agents/openai.yaml": true
+      },
+      "study-trace": {
+        "LICENSE": true,
+        "SKILL.md": true,
+        "agents/openai.yaml": true
+      }
+    }
+  }
+]

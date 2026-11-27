@@ -13,6 +13,12 @@
       "computedHash": "68975f5e171de9f0401227a8e43237ac88daba8dd39a3369842db3d3d469abca",
       "installMode": "copy"
     },
+    "study-plan": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "4f6b8da9d7ff441ca6de590b4e94700413b05ba7bfb1d37365d69100c2ba4919",
+      "installMode": "copy"
+    },
     "study-review": {
       "source": ".",
       "sourceType": "local",

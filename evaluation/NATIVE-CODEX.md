@@ -1,5 +1,15 @@
 # Native Codex invocation checklist
 
+## Assignment planning
+
+- [x] Codex CLI explicitly loaded the locally installed `study-plan`.
+- [x] Codex app server discovered plan and hint and injected each installed skill on its explicit selection turn in the same conversation.
+- [x] Hint picked up the selected approach and first implementation step without changing the fixture.
+- [ ] A native `study-hint` injection on CLI resume. In the observed run the agent read the installed hint file through a shell command.
+- [ ] Interactive desktop discovery and mode switching.
+
+[Run evidence](runs/2026-11-26-study-plan/README.md) separates the CLI and app-server results.
+
 ## Consolidated hint and guide
 
 - [x] Non-interactive CLI loaded the installed `study-hint` and presented the text pace menu.
