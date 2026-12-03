@@ -32,15 +32,15 @@ Install one skill from [Dest1n640/study-skills](https://github.com/Dest1n640/stu
 npx skills add Dest1n640/study-skills --agent codex --skill study-plan --yes
 ```
 
-Install the full set for Codex once this revision is published:
+Once this revision is published, use one command to install the full set for OpenCode, Antigravity, and Codex.
 
 ```sh
-npx skills add Dest1n640/study-skills --agent codex \
+npx skills add Dest1n640/study-skills --agent opencode antigravity codex \
   --skill study-plan study-hint study-guide study-review study-trace \
   --yes
 ```
 
-These commands use the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add). The `--yes` flag skips installer confirmation prompts. To install for Claude Code, replace `--agent codex` with `--agent claude-code`. To install a different single mode, replace `study-plan` with its name from the table above.
+These commands use the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add). The `--yes` flag skips installer confirmation prompts. To target one client, pass just its name to `--agent`, such as `codex` or `claude-code`. To install a different single mode, replace `study-plan` with its name from the table above.
 
 The interactive alternative is `npx skills add Dest1n640/study-skills`. Choose your agent and the available `study-*` skills you want to use. Explicit selection keeps the `openspec-*` development helpers out of the tutoring install.
 
@@ -51,10 +51,11 @@ npx skills add . --agent codex --skill study-plan
 npx skills add . --agent codex --skill study-hint
 npx skills add . --agent codex --skill study-review
 npx skills add . --agent codex --skill study-trace
-npx skills add . --agent codex --skill study-plan study-hint study-guide study-review study-trace
+npx skills add . --agent opencode antigravity codex \
+  --skill study-plan study-hint study-guide study-review study-trace --yes
 ```
 
-See [evaluation results](evaluation/RESULTS.md) for local Codex installation and behavior checks. Remote installation of this revision remains unverified. Restart or refresh skill discovery as required by your agent.
+See [evaluation results](evaluation/RESULTS.md) for the local installer checks and Codex invocation and behavior checks. Remote installation of this revision remains unverified. Restart or refresh skill discovery as required by your agent.
 
 ## Use
 

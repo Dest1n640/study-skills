@@ -48,15 +48,15 @@ Trace следует указанному сценарию или показыв
 npx skills add Dest1n640/study-skills --agent codex --skill study-plan --yes
 ```
 
-Установить весь набор для Codex после публикации этой версии:
+После публикации этой версии можно установить весь набор для OpenCode, Antigravity и Codex одной командой.
 
 ```sh
-npx skills add Dest1n640/study-skills --agent codex \
+npx skills add Dest1n640/study-skills --agent opencode antigravity codex \
   --skill study-plan study-hint study-guide study-review study-trace \
   --yes
 ```
 
-Команды используют готовый [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add). Флаг `--yes` пропускает подтверждения установщика. Для Claude Code замени `--agent codex` на `--agent claude-code`. Для установки другого отдельного режима замени `study-plan` на его имя из таблицы выше.
+Команды используют готовый [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add). Флаг `--yes` пропускает подтверждения установщика. Чтобы установить скиллы для одного клиента, укажи после `--agent` только его имя, например `codex` или `claude-code`. Для установки другого отдельного режима замени `study-plan` на его имя из таблицы выше.
 
 Для интерактивной установки запусти `npx skills add Dest1n640/study-skills` и выбери своего агента и нужные из доступных `study-*`. Явный выбор позволяет установить учебные скиллы без служебных `openspec-*`.
 
@@ -67,10 +67,11 @@ npx skills add . --agent codex --skill study-plan
 npx skills add . --agent codex --skill study-hint
 npx skills add . --agent codex --skill study-review
 npx skills add . --agent codex --skill study-trace
-npx skills add . --agent codex --skill study-plan study-hint study-guide study-review study-trace
+npx skills add . --agent opencode antigravity codex \
+  --skill study-plan study-hint study-guide study-review study-trace --yes
 ```
 
-Проверки локальной установки и поведения в Codex описаны в [результатах](evaluation/RESULTS.md). Удалённая установка этой версии не проверялась. После установки перезапусти агента или обнови обнаружение скиллов, если этого требует клиент.
+Проверки локальной установки, а также вызова и поведения в Codex описаны в [результатах](evaluation/RESULTS.md). Удалённая установка этой версии не проверялась. После установки перезапусти агента или обнови обнаружение скиллов, если этого требует клиент.
 
 Примеры вызова в Codex.
 
