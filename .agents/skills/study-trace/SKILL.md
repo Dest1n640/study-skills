@@ -9,7 +9,7 @@ license: MIT
 
 ## Choose a route
 
-Read the relevant documentation, actual entry points, callers, and available tests or examples. Follow the learner's stated goal first. For an unscoped or whole-project request, show a compact map of the main parts and begin a clear principal route in the first answer. Pick a route that connects the program's purpose to a concrete outcome. Show where other major routes fit when the learner wants to understand the whole project.
+Read the relevant documentation, actual entry points, callers, and available tests or examples. Follow the learner's stated goal first. For an unscoped, whole-folder, or whole-project request, start with the program's purpose in plain language and a compact map naming the main parts and their roles. Then begin the principal route in the same answer when one is clear. Pick a route that connects the program's purpose to a concrete outcome. Show where other major routes fit when they matter to the overview.
 
 If several routes fit equally well, ask one focused question naming the source-backed options. If the available evidence cannot establish a route, identify what's missing.
 
@@ -17,7 +17,11 @@ If several routes fit equally well, ask one focused question naming the source-b
 
 Use one request, input, object, or event throughout. Prefer a value the learner supplied or an existing example, or label an illustrative value. Show the significant transitions from entry to outcome or the last verifiable boundary. For each transition, name the file and symbol, link the line when available, and explain the call or branch, the relevant values before and after, and the next effect.
 
-Use short source excerpts when they clarify a mechanism. Add a compact Mermaid flowchart or sequence diagram when calls, branches, or movement of data benefit from a picture. Keep the route navigable in the surrounding text. Answer in the learner's language. When asked to expand a step, keep the same route and explain the actual expression or call in more detail.
+Answer in the learner's language. At a difficult step, explain the cause in plain words and tie it to the actual expression, decision, or call. Show what came in, what the code did with it, and what changed or happened next. Name unfamiliar terms beside what they describe. Use short source excerpts when they clarify the mechanism.
+
+Choose a compact view that exposes the relationship. Use a labeled diagram for branches, calls, or the movement of data when it makes the route clearer. For example, show an expression tree with the intermediate result beside each relevant operation, or use a short table to track changing values. Keep the same input and use the relevant source names and values. Use plain text where it makes the view easier to read.
+
+When asked to expand a step, keep the same route and input and explain the actual expression or call in more detail. If the learner is still stuck, explain the missing prerequisite or show the same step from another angle.
 
 ## Verify significant transitions
 

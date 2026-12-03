@@ -26,7 +26,7 @@ Start with the concrete obstacle. Read the relevant code and follow callers, dom
 
 Explain in plain language in the learner's language. Use their question, code, and earlier discussion to decide which terms and basics to explain. Tie an important tool, algorithm, data structure, or pattern to a requirement and show a concrete consequence. Check proposed structures or patterns against the actual code and domain rules. For a meaningful choice, compare viable methods against the same constraints, including a simple baseline when useful. Explain when each fits and recommend one with a reason. Ask about a missing requirement or state the assumption when it affects the recommendation.
 
-For a difficult branch or data flow, use a compact flowchart or a text diagram. For a hard state update, use a small value trace or step-level pseudocode. Use short syntax examples or distinct mechanism examples when they help. Keep explanations focused on the selected part and show how it fits into the task.
+For a difficult step, explain in plain words why the key operation fits the requirement. Show one relevant input, the condition or operation it reaches, and the result or state change. Use a labeled flowchart or text diagram for a confusing branch or data flow, or a small value trace or step-level pseudocode for a hard state update. Use short syntax examples or distinct mechanism examples when they help. Keep the explanation within the requested part and show how it fits into the task. If the learner is still stuck, keep the input and explain the missing idea or show the same step another way.
 
 ## Codex write permissions
 

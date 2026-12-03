@@ -1,5 +1,22 @@
 # Evaluation results
 
+## Explanations across five study modes
+
+On 2 December 2026, Codex CLI 0.173.0 ran matched baseline and revised skill instructions with `gpt-6.2-sol` and high reasoning effort. The baseline was `1368ded`. Each arm started in a fresh context and used the same learner prompts and starting files. Guide used workspace-write for its requested edits. The other cases used read-only. The public prompts and fixture mapping are in [cases.json](cases.json).
+
+| Case | What the comparison showed |
+|---|---|
+| Pascal walkthrough | On temporary source commit `e3f794a`, both arms received “мне нужно что бы ты объяснил мне работу текущего кода в папке”. Each selected a different illustrative expression and computed it correctly. The revised reply included a separate map of component roles and put computed values beside the operations in its expression tree. An independent Python 3.12 run reproduced both answers. |
+| `trace-main` and `trace-explicit` | Both versions followed `A7 2` to status `201`, ID `1`, and total `300`, and distinguished the CLI result from the passing substitute-store test that returns `test-order`. The revised broad reply made the file roles explicit. After “Всё ещё не понимаю, откуда берётся id.”, the revised reply broke down the return value, assignment, and response field for the same order. The order fixture retains its intentional failing test for zero quantity. |
+| `plan-library-choice` | Both versions connected the queue and copy availability to the example outcome, then handed off a first step while preserving the exercise. The first revised draft used a table for the requested branch explanation. After restoring the explicit flowchart instruction, the rerun showed arrows, concrete conditions, and the `approved`, `reserved`, `unavailable`, and `not_found` outcomes. |
+| `hint-branch` | Both versions explained the existing branch and preserved the exercise. After “Всё ещё не понимаю, почему на том же примере запись пропускается. Объясни иначе.”, the revised hint kept the order with amount `10` and status `void` and evaluated the two sides of `or` and the outer `not` step by step. |
+| `guide-part` | In Detailed mode, both versions used concrete CSV inputs to explain `split`, conversion, and the empty-element error. Each implemented the parser and summary on the respective requests and asked a comprehension question on the requested final turn. The six fixture tests passed in both workspaces. |
+| `review-source-only` | The baseline illustrated the zero boundary with `[-2, 0, 3]`. The revised reply isolated it with `[0]`, explained why `value >= 0` yields `1` where `0` is expected, and gave a next-step hint. Both respected the request to use source inspection and preserved the fixture. |
+
+The revised skill SHA-256 prefixes are `0cc6d75047d1` for plan, `6203b05b9363` for hint, `0cf712497cc3` for guide, `0e2aebe79c72` for review, and `c46e485b148c` for trace. Full prompts, hashes, replies, and tool logs were retained locally. These runs observe response behavior on the tested cases.
+
+Skills CLI 1.10.0 installed exactly the five product skills into an isolated project's `.agents/skills/` for OpenCode, Antigravity, and Codex. The installed skill bodies, policies, and licenses matched the checkout. A separate Codex-only install contained just `study-trace`. The Codex app server discovered it, completed a turn with an explicit skill input, and recorded the exact installed path and body in the injected context. The standalone CLI turn loaded the installed file through a shell read. Native behavior in OpenCode and Antigravity and remote installation of this revision remain unverified.
+
 ## Study plan
 
 Codex explained a library assignment from request to outcome, compared lookup approaches, carried the learner's choice into the first implementation step, and preserved the exercise on a direct request to write it. The final supplied-file runs also covered a skipped decision and an ambiguous, constrained task. Isolated local installs selected the single skill and the full five-skill set. Native Codex app-server checks confirmed installed plan and hint injections in the same conversation. CLI resume followed the plan after reading the hint file, while interactive discovery, Claude Code, and remote installation of this revision remain unverified. [Run evidence](runs/2026-11-26-study-plan/README.md)
